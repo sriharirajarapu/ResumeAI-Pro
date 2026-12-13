@@ -1,0 +1,558 @@
+{% extends "base.html" %}
+
+{% block title %}
+Resume Analysis · ResumeAI Pro
+{% endblock %}
+
+
+{% block content %}
+
+<section class="results-section">
+
+    <div class="container">
+
+        <div class="results-header">
+
+            <div>
+
+                <p class="eyebrow">
+                    AI RESUME ANALYSIS
+                </p>
+
+                <h1>
+                    Your Resume Results
+                </h1>
+
+                <p>
+                    Analysis for
+                    <strong>{{ filename }}</strong>
+                </p>
+
+            </div>
+
+            <a
+                href="{{ url_for('home') }}"
+                class="secondary-btn"
+            >
+                ← Analyze Another
+            </a>
+
+        </div>
+
+
+        <!-- SCORE CARDS -->
+
+        <div class="score-grid">
+
+            <div class="score-card main-score">
+
+                <div class="score-circle">
+
+                    <span>
+                        {{ result.get('ats_score', 0) }}
+                    </span>
+
+                    <small>
+                        /100
+                    </small>
+
+                </div>
+
+                <div>
+
+                    <h3>
+                        ATS Score
+                    </h3>
+
+                    <p>
+                        Resume compatibility
+                    </p>
+
+                </div>
+
+            </div>
+
+
+            <div class="score-card">
+
+                <div class="score-icon">
+                    🎯
+                </div>
+
+                <div>
+
+                    <h3>
+                        {{ result.get(
+                            'job_match_percentage',
+                            0
+                        ) }}%
+                    </h3>
+
+                    <p>
+                        Job Match
+                    </p>
+
+                </div>
+
+            </div>
+
+
+            <div class="score-card">
+
+                <div class="score-icon">
+                    🧠
+                </div>
+
+                <div>
+
+                    <h3>
+                        {{ result.get(
+                            'skills_found',
+                            []
+                        )|length }}
+                    </h3>
+
+                    <p>
+                        Skills Found
+                    </p>
+
+                </div>
+
+            </div>
+
+
+            <div class="score-card">
+
+                <div class="score-icon">
+                    🔑
+                </div>
+
+                <div>
+
+                    <h3>
+                        {{ result.get(
+                            'keywords_found',
+                            []
+                        )|length }}
+                    </h3>
+
+                    <p>
+                        Keywords Found
+                    </p>
+
+                </div>
+
+            </div>
+
+        </div>
+
+
+        <!-- SUMMARY -->
+
+        <div class="result-card">
+
+            <div class="card-heading">
+
+                <span class="card-icon">
+                    ✨
+                </span>
+
+                <div>
+
+                    <h2>
+                        Professional Summary
+                    </h2>
+
+                    <p>
+                        AI-generated overview
+                    </p>
+
+                </div>
+
+            </div>
+
+            <p class="summary-text">
+                {{ result.get(
+                    'professional_summary',
+                    'No summary available.'
+                ) }}
+            </p>
+
+        </div>
+
+
+        <!-- TWO COLUMN -->
+
+        <div class="results-columns">
+
+
+            <!-- STRENGTHS -->
+
+            <div class="result-card">
+
+                <div class="card-heading">
+
+                    <span class="card-icon">
+                        💪
+                    </span>
+
+                    <div>
+
+                        <h2>
+                            Strengths
+                        </h2>
+
+                    </div>
+
+                </div>
+
+
+                {% if result.get('strengths') %}
+
+                <ul class="result-list strengths">
+
+                    {% for item in result['strengths'] %}
+
+                    <li>
+                        <span>✓</span>
+                        {{ item }}
+                    </li>
+
+                    {% endfor %}
+
+                </ul>
+
+                {% else %}
+
+                <p>
+                    No strengths identified.
+                </p>
+
+                {% endif %}
+
+            </div>
+
+
+            <!-- WEAKNESSES -->
+
+            <div class="result-card">
+
+                <div class="card-heading">
+
+                    <span class="card-icon">
+                        ⚠️
+                    </span>
+
+                    <div>
+
+                        <h2>
+                            Areas to Improve
+                        </h2>
+
+                    </div>
+
+                </div>
+
+
+                {% if result.get('weaknesses') %}
+
+                <ul class="result-list weaknesses">
+
+                    {% for item in result['weaknesses'] %}
+
+                    <li>
+                        <span>!</span>
+                        {{ item }}
+                    </li>
+
+                    {% endfor %}
+
+                </ul>
+
+                {% else %}
+
+                <p>
+                    No major weaknesses identified.
+                </p>
+
+                {% endif %}
+
+            </div>
+
+        </div>
+
+
+        <!-- SKILLS -->
+
+        <div class="results-columns">
+
+
+            <div class="result-card">
+
+                <div class="card-heading">
+
+                    <span class="card-icon">
+                        🛠️
+                    </span>
+
+                    <div>
+
+                        <h2>
+                            Skills Found
+                        </h2>
+
+                    </div>
+
+                </div>
+
+
+                <div class="tag-container">
+
+                    {% for skill in result.get(
+                        'skills_found',
+                        []
+                    ) %}
+
+                    <span class="tag success">
+                        {{ skill }}
+                    </span>
+
+                    {% else %}
+
+                    <p>
+                        No skills identified.
+                    </p>
+
+                    {% endfor %}
+
+                </div>
+
+            </div>
+
+
+            <div class="result-card">
+
+                <div class="card-heading">
+
+                    <span class="card-icon">
+                        🔍
+                    </span>
+
+                    <div>
+
+                        <h2>
+                            Missing Skills
+                        </h2>
+
+                    </div>
+
+                </div>
+
+
+                <div class="tag-container">
+
+                    {% for skill in result.get(
+                        'missing_skills',
+                        []
+                    ) %}
+
+                    <span class="tag warning">
+                        {{ skill }}
+                    </span>
+
+                    {% else %}
+
+                    <p>
+                        No missing skills identified.
+                    </p>
+
+                    {% endfor %}
+
+                </div>
+
+            </div>
+
+        </div>
+
+
+        <!-- KEYWORDS -->
+
+        <div class="result-card">
+
+            <div class="card-heading">
+
+                <span class="card-icon">
+                    🔑
+                </span>
+
+                <div>
+
+                    <h2>
+                        Keyword Analysis
+                    </h2>
+
+                    <p>
+                        Keywords detected against the job description
+                    </p>
+
+                </div>
+
+            </div>
+
+
+            <div class="keyword-section">
+
+                <h3>
+                    Found Keywords
+                </h3>
+
+                <div class="tag-container">
+
+                    {% for keyword in result.get(
+                        'keywords_found',
+                        []
+                    ) %}
+
+                    <span class="tag success">
+                        {{ keyword }}
+                    </span>
+
+                    {% else %}
+
+                    <span class="empty-tag">
+                        No matching keywords found.
+                    </span>
+
+                    {% endfor %}
+
+                </div>
+
+            </div>
+
+
+            <div class="keyword-section">
+
+                <h3>
+                    Missing Keywords
+                </h3>
+
+                <div class="tag-container">
+
+                    {% for keyword in result.get(
+                        'missing_keywords',
+                        []
+                    ) %}
+
+                    <span class="tag warning">
+                        {{ keyword }}
+                    </span>
+
+                    {% else %}
+
+                    <span class="empty-tag">
+                        No missing keywords identified.
+                    </span>
+
+                    {% endfor %}
+
+                </div>
+
+            </div>
+
+        </div>
+
+
+        <!-- RECOMMENDATIONS -->
+
+        <div class="result-card">
+
+            <div class="card-heading">
+
+                <span class="card-icon">
+                    💡
+                </span>
+
+                <div>
+
+                    <h2>
+                        AI Recommendations
+                    </h2>
+
+                    <p>
+                        Practical ways to improve your resume
+                    </p>
+
+                </div>
+
+            </div>
+
+
+            {% if result.get('recommendations') %}
+
+            <div class="recommendations">
+
+                {% for recommendation
+                    in result['recommendations'] %}
+
+                <div class="recommendation">
+
+                    <span class="recommendation-number">
+                        {{ loop.index }}
+                    </span>
+
+                    <p>
+                        {{ recommendation }}
+                    </p>
+
+                </div>
+
+                {% endfor %}
+
+            </div>
+
+            {% else %}
+
+            <p>
+                No recommendations available.
+            </p>
+
+            {% endif %}
+
+        </div>
+
+
+        <!-- ACTIONS -->
+
+     <div class="result-actions">
+
+    <a
+        href="{{ url_for(
+            'download_report',
+            analysis_id=analysis_id
+        ) }}"
+        class="primary-btn"
+    >
+        📥 Download PDF Report
+    </a>
+
+    <a
+        href="{{ url_for('home') }}"
+        class="secondary-btn"
+    >
+        Analyze Another Resume
+    </a>
+
+    <a
+        href="{{ url_for('history') }}"
+        class="secondary-btn"
+    >
+        View History
+    </a>
+
+</div>   
+
+    </div>
+
+</section>
+
+{% endblock %}

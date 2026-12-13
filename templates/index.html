@@ -1,0 +1,668 @@
+<!DOCTYPE html>
+
+<html lang="en">
+
+<head>
+
+```
+<meta charset="UTF-8">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<meta
+    name="description"
+    content="ResumeAI Pro - AI-powered resume analysis and job matching platform."
+>
+
+<title>ResumeAI Pro | AI Resume Analyzer</title>
+
+<link
+    rel="stylesheet"
+    href="{{ url_for('static', filename='style.css') }}"
+>
+```
+
+</head>
+
+<body>
+
+<!-- =========================================================
+     NAVBAR
+========================================================= -->
+
+<nav class="navbar">
+
+```
+<div class="container">
+
+    <a
+        href="{{ url_for('home') }}"
+        class="logo"
+    >
+        ResumeAI <span>Pro</span>
+    </a>
+
+
+    <div class="nav-links">
+
+        <a
+            href="{{ url_for('home') }}"
+            class="active"
+        >
+            Analyzer
+        </a>
+
+        <a href="{{ url_for('history') }}">
+            History
+        </a>
+
+    </div>
+
+</div>
+```
+
+</nav>
+
+<!-- =========================================================
+     HERO SECTION
+========================================================= -->
+
+<section class="hero">
+
+```
+<div class="container">
+
+    <div class="hero-content fade-in">
+
+        <div class="eyebrow">
+            ✦ AI-POWERED CAREER INTELLIGENCE
+        </div>
+
+
+        <h1>
+            Make Your Resume
+            <span>Job-Ready.</span>
+        </h1>
+
+
+        <p class="hero-description">
+
+            Analyze your resume against any job description
+            using AI-powered insights, ATS scoring,
+            skill matching, and personalized recommendations.
+
+        </p>
+
+    </div>
+
+
+    <div class="floating-card one">
+        🎯 ATS Score: 92%
+    </div>
+
+
+    <div class="floating-card two">
+        ✨ Job Match: 87%
+    </div>
+
+</div>
+```
+
+</section>
+
+<!-- =========================================================
+     ANALYZER SECTION
+========================================================= -->
+
+<section class="analyzer-wrapper">
+
+```
+<div class="container">
+
+    <div class="analyzer-card fade-in">
+
+
+        <!-- =================================================
+             ERROR MESSAGE
+        ================================================== -->
+
+        {% if error_message %}
+
+            <div
+                class="flash-message error"
+                style="
+                    margin-bottom: 20px;
+                    padding: 14px 18px;
+                    border-radius: 12px;
+                    background: #fff1f1;
+                    color: #b42318;
+                    border: 1px solid #ffd0d0;
+                    font-size: 14px;
+                    font-weight: 600;
+                "
+            >
+
+                ⚠️ {{ error_message }}
+
+            </div>
+
+        {% endif %}
+
+
+
+        <!-- =================================================
+             FLASH MESSAGES
+        ================================================== -->
+
+        {% with messages = get_flashed_messages(
+            with_categories=true
+        ) %}
+
+            {% if messages %}
+
+                {% for category, message in messages %}
+
+                    <div
+                        class="flash-message {{ category }}"
+                        style="
+                            margin-bottom: 20px;
+                            padding: 14px 18px;
+                            border-radius: 12px;
+                            background: #fff1f1;
+                            color: #b42318;
+                            border: 1px solid #ffd0d0;
+                            font-size: 14px;
+                            font-weight: 600;
+                        "
+                    >
+
+                        ⚠️ {{ message }}
+
+                    </div>
+
+                {% endfor %}
+
+            {% endif %}
+
+        {% endwith %}
+
+
+
+        <!-- =================================================
+             FORM
+        ================================================== -->
+
+        <form
+            id="analyzeForm"
+            action="{{ url_for('analyze') }}"
+            method="POST"
+            enctype="multipart/form-data"
+        >
+
+
+            <!-- =================================================
+                 RESUME UPLOAD
+            ================================================== -->
+
+            <div class="form-group">
+
+                <div class="form-label">
+
+                    <label for="resume">
+                         Upload Resume
+                    </label>
+
+                    <span>
+                        PDF · Max 5 MB
+                    </span>
+
+                </div>
+
+
+                <label
+                    for="resume"
+                    class="dropzone"
+                    id="dropzone"
+                >
+
+                    <div class="upload-icon">
+                        
+                    </div>
+
+
+                    <h3>
+                        Drop your resume here
+                    </h3>
+
+
+                    <p>
+                        or click to browse your computer
+                    </p>
+
+
+                    <small>
+                        Only PDF files are supported
+                    </small>
+
+
+                    <input
+                        type="file"
+                        id="resume"
+                        name="resume"
+                        accept=".pdf,application/pdf"
+                        hidden
+                    >
+
+                </label>
+
+
+
+                <!-- Selected File -->
+
+                <div
+                    class="file-info"
+                    id="fileInfo"
+                >
+
+                    <div>
+
+                        <div
+                            class="file-name"
+                            id="fileName"
+                        >
+                        </div>
+
+
+                        <div
+                            class="file-size"
+                            id="fileSize"
+                        >
+                        </div>
+
+                    </div>
+
+
+                    <span>
+                        ✓
+                    </span>
+
+                </div>
+
+            </div>
+
+
+
+            <!-- =================================================
+                 JOB DESCRIPTION
+            ================================================== -->
+
+            <div class="form-group">
+
+                <div class="form-label">
+
+                    <label for="job_description">
+                         Job Description
+                    </label>
+
+
+                    <span id="charCounter">
+                        0 characters
+                    </span>
+
+                </div>
+
+
+                <textarea
+                    id="job_description"
+                    name="job_description"
+                    placeholder="Paste the job description here..."
+                ></textarea>
+
+
+                <div class="char-counter">
+
+                     AI will compare your resume with
+                    the requirements of this role.
+
+                </div>
+
+            </div>
+
+
+
+            <!-- =================================================
+                 ANALYZE BUTTON
+            ================================================== -->
+
+            <button
+                type="submit"
+                class="primary-btn"
+                id="analyzeButton"
+            >
+
+                 Analyze My Resume
+
+            </button>
+
+
+
+            <!-- =================================================
+                 LOADING
+            ================================================== -->
+
+            <div
+                class="loading-state"
+                id="loadingState"
+            >
+
+                <div class="spinner"></div>
+
+
+                <div class="loading-text">
+                    AI is analyzing your resume...
+                </div>
+
+
+                <small>
+                    Extracting skills and comparing job requirements
+                </small>
+
+            </div>
+
+
+
+            <!-- =================================================
+                 TRUST INFORMATION
+            ================================================== -->
+
+            <div class="trust-row">
+
+                <span class="trust-item">
+                    🔒 Secure Processing
+                </span>
+
+
+                <span class="trust-item">
+                    🤖 Gemini AI
+                </span>
+
+
+                <span class="trust-item">
+                    📊 ATS Analysis
+                </span>
+
+
+                <span class="trust-item">
+                    ⚡ Fast Results
+                </span>
+
+            </div>
+
+
+        </form>
+
+    </div>
+
+</div>
+```
+
+</section>
+
+<!-- =========================================================
+     FEATURES
+========================================================= -->
+
+<section class="features">
+
+```
+<div class="container">
+
+
+    <div class="section-header">
+
+        <div class="eyebrow">
+            ✦ SMART ANALYSIS
+        </div>
+
+
+        <h2>
+            Everything You Need
+            to Improve Your Resume
+        </h2>
+
+
+        <p>
+            Get practical AI-powered insights instead of
+            generic resume advice.
+        </p>
+
+    </div>
+
+
+
+    <div class="feature-grid">
+
+
+        <div class="feature-card">
+
+            <div class="feature-icon">
+                🎯
+            </div>
+
+            <h3>
+                ATS Score
+            </h3>
+
+            <p>
+                Understand how well your resume is
+                optimized for Applicant Tracking Systems.
+            </p>
+
+        </div>
+
+
+
+        <div class="feature-card">
+
+            <div class="feature-icon">
+                🤖
+            </div>
+
+            <h3>
+                AI Job Matching
+            </h3>
+
+            <p>
+                Compare your resume with a specific
+                job description and discover your match.
+            </p>
+
+        </div>
+
+
+
+        <div class="feature-card">
+
+            <div class="feature-icon">
+                🧠
+            </div>
+
+            <h3>
+                Skill Gap Analysis
+            </h3>
+
+            <p>
+                Find important skills mentioned in the
+                job description that your resume lacks.
+            </p>
+
+        </div>
+
+
+
+        <div class="feature-card">
+
+            <div class="feature-icon">
+                🔑
+            </div>
+
+            <h3>
+                Keyword Analysis
+            </h3>
+
+            <p>
+                Identify important keywords that can
+                improve your resume's visibility.
+            </p>
+
+        </div>
+
+
+
+        <div class="feature-card">
+
+            <div class="feature-icon">
+                💡
+            </div>
+
+            <h3>
+                AI Recommendations
+            </h3>
+
+            <p>
+                Receive personalized suggestions for
+                improving your resume.
+            </p>
+
+        </div>
+
+
+
+        <div class="feature-card">
+
+            <div class="feature-icon">
+                📄
+            </div>
+
+            <h3>
+                Professional Report
+            </h3>
+
+            <p>
+                Download your complete analysis as
+                a professional PDF report.
+            </p>
+
+        </div>
+
+
+    </div>
+
+</div>
+```
+
+</section>
+
+<!-- =========================================================
+     STATS
+========================================================= -->
+
+<section class="stats">
+
+```
+<div class="container">
+
+    <div class="stats-grid">
+
+
+        <div class="stat-card">
+
+            <div class="stat-number">
+                AI
+            </div>
+
+            <div class="stat-label">
+                Powered Analysis
+            </div>
+
+        </div>
+
+
+
+        <div class="stat-card">
+
+            <div class="stat-number">
+                360°
+            </div>
+
+            <div class="stat-label">
+                Resume Insights
+            </div>
+
+        </div>
+
+
+
+        <div class="stat-card">
+
+            <div class="stat-number">
+                ATS
+            </div>
+
+            <div class="stat-label">
+                Optimization
+            </div>
+
+        </div>
+
+
+
+        <div class="stat-card">
+
+            <div class="stat-number">
+                PDF
+            </div>
+
+            <div class="stat-label">
+                Report Export
+            </div>
+
+        </div>
+
+
+    </div>
+
+</div>
+```
+
+</section>
+
+<!-- =========================================================
+     FOOTER
+========================================================= -->
+
+<footer class="footer">
+
+```
+<div class="container">
+
+    <p>
+        © 2026 ResumeAI Pro · AI-powered resume intelligence.
+    </p>
+
+</div>
+```
+
+</footer>
+
+<!-- =========================================================
+     JAVASCRIPT
+========================================================= -->
+
+<script
+    src="{{ url_for('static', filename='js/app.js') }}"
+></script>
+
+</body>
+
+</html>
